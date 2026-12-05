@@ -320,6 +320,10 @@
     <div id="toastMsg" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 bg-[#531010] text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-300"></div>
   </div>
 
+    <audio id="bgMusic" loop preload="auto">
+  <source src="musik.mp3" type="audio/mpeg" />
+</audio>
+
   <script>
     (function () {
       const STORAGE_KEY = 'andika_stephanie_wishes_v1';
@@ -373,70 +377,36 @@
       });
 
       // 2. Soft Web Audio Instrumental Loop (Zero external MP3 dependency)
-      let audioCtx = null;
-      let isPlaying = false;
-      let musicTimer = null;
-      const musicToggleBtn = document.getElementById('musicToggleBtn');
-      const musicIcon = document.getElementById('musicIcon');
+    const bgMusic = document.getElementById('bgMusic');
+const musicToggleBtn = document.getElementById('musicToggleBtn');
+const musicIcon = document.getElementById('musicIcon');
+let isPlaying = false;
 
-      const notes = [261.63, 329.63, 392.00, 523.25, 392.00, 329.63, 293.66, 349.23, 440.00, 349.23];
-      let noteIdx = 0;
+function startMusic() {
+  bgMusic.play().then(function () {
+    isPlaying = true;
+    musicIcon.classList.add('spin-slow');
+  }).catch(function () {
+    // Browser memblokir autoplay sebelum ada klik
+  });
+}
 
-      function playNextNote() {
-        if (!isPlaying || !audioCtx) return;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(notes[noteIdx % notes.length], audioCtx.currentTime);
-        gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.04, audioCtx.currentTime + 0.15);
-        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 1.1);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + 1.15);
-        noteIdx += 1;
-      }
+function stopMusic() {
+  bgMusic.pause();
+  isPlaying = false;
+  musicIcon.classList.remove('spin-slow');
+}
 
-      function startMusic() {
-        try {
-          if (!audioCtx) {
-            const Ctx = window.AudioContext || window.webkitAudioContext;
-            if (!Ctx) return;
-            audioCtx = new Ctx();
-          }
-          if (audioCtx.state === 'suspended') {
-            audioCtx.resume();
-          }
-          if (isPlaying) return;
-          isPlaying = true;
-          musicIcon.classList.add('spin-slow');
-          playNextNote();
-          musicTimer = setInterval(playNextNote, 900);
-        } catch (e) {
-          // Audio blocked or unsupported
-        }
-      }
-
-      function stopMusic() {
-        isPlaying = false;
-        musicIcon.classList.remove('spin-slow');
-        if (musicTimer) {
-          clearInterval(musicTimer);
-          musicTimer = null;
-        }
-      }
-
-      musicToggleBtn.addEventListener('click', function () {
-        if (isPlaying) {
-          stopMusic();
-          showToast('Musik dijeda');
-        } else {
-          startMusic();
-          showToast('Musik diputar');
-        }
-      });
-
+musicToggleBtn.addEventListener('click', function () {
+  if (isPlaying) {
+    stopMusic();
+    showToast('Musik dijeda');
+  } else {
+    startMusic();
+    showToast('Musik diputar');
+  }
+});
+   
       openBtn.addEventListener('click', function () {
         coverScreen.classList.add('opacity-0', 'pointer-events-none');
         setTimeout(function () {
